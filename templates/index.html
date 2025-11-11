@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Elastic - Inicio</title>
+    <link rel="stylesheet" href="/static/style.css">
+  </head>
+  <body>
+    <main class="container">
+      <h1>Elastic</h1>
+      <p>Bienvenido. Usa las rutas disponibles abajo.</p>
+
+      <section class="links">
+        <a href="/health" id="health-link">/health</a>
+        <a href="#items" id="items-link">/items</a>
+      </section>
+
+      <section id="items">
+        <h2>Items</h2>
+        <form id="item-form">
+          <input type="text" id="name" name="name" placeholder="Nombre del item" required />
+          <button type="submit">Agregar</button>
+        </form>
+
+        <ul id="items-list"></ul>
+      </section>
+    </main>
+
+    <script>
+      async function fetchItems() {
+        const res = await fetch('/items');
+        const data = await res.json();
+        const ul = document.getElementById('items-list');
+        ul.innerHTML = '';
+        data.forEach(i => {
+          const li = document.createElement('li');
+          li.textContent = `${i.id}: ${i.name}`;
+          ul.appendChild(li);
+        });
+      }
+
+      document.getElementById('item-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const name = document.getElementById('name').value.trim();
+        if (!name) return;
+        await fetch('/items', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name })
+        });
+        document.getElementById('name').value = '';
+        fetchItems();
+      });
+
+      // Inicializar
+      fetchItems();
+    </script>
+  </body>
+</html>
